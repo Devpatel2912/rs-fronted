@@ -88,16 +88,28 @@ export async function runScreen(payload) {
     headers: getHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   })
-  if (!res.ok) {
-    let message = res.statusText
-    try {
-      const errJson = await res.json()
-      message = errJson?.detail || JSON.stringify(errJson)
-    } catch {
-      const errText = await res.text()
-      if (errText) message = errText
-    }
-    throw new Error(`Screener query failed (${res.status}): ${message}`)
+  const body = (await res.text()).trim()
+  const failure = `Screener query failed (${res.status})`
+  if (!body) {
+    throw new Error(`${failure}: ${res.ok ? 'Empty response' : res.statusText || 'Empty error response'}`)
   }
-  return await res.json()
+
+  let data
+  try {
+    data = JSON.parse(body)
+  } catch {
+    if (body.startsWith('<')) {
+      throw new Error(`${failure}: /screen returned HTML. Check VITE_API_BASE_URL and the API proxy.`)
+    }
+    throw new Error(`${failure}: ${res.ok ? 'Expected JSON from /screen' : body}`)
+  }
+
+  if (!res.ok) {
+    const detail = data?.detail ?? data?.message ?? data
+    const message = Array.isArray(detail)
+      ? detail.map(item => item?.msg ?? JSON.stringify(item)).join(', ')
+      : typeof detail === 'string' ? detail : JSON.stringify(detail)
+    throw new Error(`${failure}: ${message || res.statusText}`)
+  }
+  return data
 }
