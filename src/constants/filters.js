@@ -7,7 +7,7 @@ export const STOCK_UNIVERSE_OPTIONS = [
   'NIFTY 500',
   'NIFTY 200',
   'NIFTY 100',
-  'NIFTY 50',
+  'NIFTY 50', 
   'NIFTY 750',
 ]
 export const INDEX_OPTIONS = STOCK_UNIVERSE_OPTIONS

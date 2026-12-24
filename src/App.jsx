@@ -7,7 +7,7 @@ import ResultsSection from './components/ResultsSection'
 import {
   ROC_LIMITS,
   STOCK_UNIVERSE_OPTIONS,
-  BENCHMARK_OPTIONS,
+  BENCHMARK_OPTIONS, 
   SORT_OPTIONS,
   DEFAULT_FILTERS,
   OPERATOR_OPTIONS,
