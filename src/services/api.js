@@ -1,4 +1,11 @@
+const PRODUCTION_API_URL = 'https://32-236-95-89.sslip.io'
 let activeBaseUrl = null
+
+function isLocalHost() {
+  if (typeof window === 'undefined') return false
+  const h = window.location.hostname
+  return h === 'localhost' || h === '127.0.0.1'
+}
 
 function getCandidateBaseUrls() {
   const candidates = []
@@ -13,13 +20,14 @@ function getCandidateBaseUrls() {
     }
   }
 
-  if (!candidates.includes('')) {
-    candidates.push('')
-  }
-
-  for (const def of ['http://localhost:8000', 'http://127.0.0.1:8000']) {
-    if (!candidates.includes(def)) {
-      candidates.push(def)
+  if (isLocalHost()) {
+    if (!candidates.includes('')) candidates.push('')
+    for (const def of ['http://localhost:8000', 'http://127.0.0.1:8000', PRODUCTION_API_URL]) {
+      if (!candidates.includes(def)) candidates.push(def)
+    }
+  } else {
+    if (!candidates.includes(PRODUCTION_API_URL)) {
+      candidates.push(PRODUCTION_API_URL)
     }
   }
 
