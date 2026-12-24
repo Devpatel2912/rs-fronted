@@ -1,0 +1,103 @@
+let activeBaseUrl = null
+
+function getCandidateBaseUrls() {
+  const candidates = []
+
+  const envVal = (import.meta.env.VITE_API_BASE_URL || '').trim()
+  if (envVal) {
+    const parts = envVal.split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean)
+    for (const p of parts) {
+      if (!candidates.includes(p)) {
+        candidates.push(p)
+      }
+    }
+  }
+
+  if (!candidates.includes('')) {
+    candidates.push('')
+  }
+
+  for (const def of ['http://localhost:8000', 'http://127.0.0.1:8000']) {
+    if (!candidates.includes(def)) {
+      candidates.push(def)
+    }
+  }
+
+  return candidates
+}
+
+function getBaseUrl() {
+  if (activeBaseUrl !== null) return activeBaseUrl
+  const candidates = getCandidateBaseUrls()
+  return candidates[0] || ''
+}
+
+function getHeaders(customHeaders = {}) {
+  return {
+    Accept: 'application/json',
+    ...customHeaders,
+  }
+}
+
+/**
+ * GET /health -> { status: "ok", as_of: "YYYY-MM-DD" }
+ */
+export async function checkHealth() {
+  const candidates = getCandidateBaseUrls()
+  for (const base of candidates) {
+    try {
+      const res = await fetch(`${base}/health`, {
+        headers: getHeaders(),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (data && data.status === 'ok') {
+          activeBaseUrl = base
+          return data
+        }
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+  return false
+}
+
+/**
+ * GET /meta -> { as_of, stocks, sessions, universes, benchmarks, metrics, operators, units, max_days }
+ */
+export async function fetchMeta() {
+  const base = getBaseUrl()
+  const res = await fetch(`${base}/meta`, {
+    headers: getHeaders(),
+  })
+  if (!res.ok) {
+    const errText = await res.text()
+    throw new Error(`Failed to fetch metadata (${res.status}): ${errText || res.statusText}`)
+  }
+  return await res.json()
+}
+
+/**
+ * POST /screen -> { as_of, universe, benchmark, total, columns, rows }
+ */
+export async function runScreen(payload) {
+  const base = getBaseUrl()
+  const res = await fetch(`${base}/screen`, {
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    let message = res.statusText
+    try {
+      const errJson = await res.json()
+      message = errJson?.detail || JSON.stringify(errJson)
+    } catch {
+      const errText = await res.text()
+      if (errText) message = errText
+    }
+    throw new Error(`Screener query failed (${res.status}): ${message}`)
+  }
+  return await res.json()
+}
