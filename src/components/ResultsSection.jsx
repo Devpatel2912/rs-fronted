@@ -3,6 +3,8 @@ import { useState } from 'react'
 import {
   Play,
   AlertCircle,
+  ArrowUpDown,
+  ChevronDown,
   Download,
   ChevronLeft,
   ChevronRight,
@@ -79,6 +81,9 @@ export default function ResultsSection({
   onRetry,
   onExport,
   asOfDate,
+  sortBy = 'symbol',
+  setSortBy,
+  sortOptions = [],
 }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [prevStocks, setPrevStocks] = useState(stocks)
@@ -126,7 +131,30 @@ export default function ResultsSection({
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          {hasRun && totalStocks > 0 && setSortBy && sortOptions.length > 0 && (
+            <div className="results-sort-wrapper" title="Sort results by">
+              <ArrowUpDown size={14} className="results-sort-icon" />
+              <select
+                className="results-sort-select"
+                value={sortBy}
+                onChange={e => setSortBy(e.target.value)}
+                aria-label="Sort By"
+              >
+                {sortOptions.map(opt => {
+                  const key = typeof opt === 'string' ? opt : opt.sort_key
+                  const label = typeof opt === 'string' ? opt : opt.label
+                  return (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  )
+                })}
+              </select>
+              <ChevronDown size={14} className="results-sort-chevron" />
+            </div>
+          )}
+
           {hasRun && totalStocks > 0 && onExport && (
             <button
               className="btn-reset-filters"

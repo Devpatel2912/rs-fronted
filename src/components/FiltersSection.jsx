@@ -36,6 +36,7 @@ export default function FiltersSection({
   onRemoveFilter,
   onApplyFilters,
   hasAppliedNotification = false,
+  showValidation = false,
 }) {
   const handleNameChange = (id, newName) => {
     const def = ALL_FILTER_DEFINITIONS.find(d => d.name === newName)
@@ -78,41 +79,68 @@ export default function FiltersSection({
     </div>
   )
 
-  const renderNumericPeriodInput = (filter, fieldKey, placeholder, minVal, maxVal) => (
-    <div className="filter-col filter-col-months">
-      <input
-        type="text"
-        inputMode="numeric"
-        className="filter-text-input filter-period-input"
-        value={filter[fieldKey] ?? ''}
-        placeholder={placeholder}
-        title={`Period (${minVal}-${maxVal})`}
-        onChange={(e) => {
-          const raw = e.target.value.replace(/[^0-9]/g, '')
-          if (raw === '') {
-            onUpdateFilter(filter.id, { [fieldKey]: '' })
-            return
-          }
-          const num = parseInt(raw, 10)
-          if (num <= maxVal) {
-            onUpdateFilter(filter.id, { [fieldKey]: String(num) })
-          }
-        }}
-      />
-    </div>
-  )
+  const renderNumericPeriodInput = (filter, fieldKey, placeholder, minVal, maxVal) => {
+    const rawVal = String(filter[fieldKey] ?? '').trim()
+    const numVal = parseInt(rawVal, 10)
+    const isInvalid = showValidation && (!rawVal || Number.isNaN(numVal) || numVal < minVal || numVal > maxVal)
 
-  const renderValueInput = (filter, placeholder = 'Value') => (
-    <div className="filter-col filter-col-value">
-      <input
-        type="text"
-        className="filter-text-input"
-        value={filter.value ?? ''}
-        placeholder={placeholder}
-        onChange={(e) => onUpdateFilter(filter.id, { value: e.target.value })}
-      />
-    </div>
-  )
+    return (
+      <div className="filter-col filter-col-months">
+        <input
+          type="text"
+          inputMode="numeric"
+          required
+          aria-invalid={isInvalid}
+          className={`filter-text-input filter-period-input${isInvalid ? ' input-error' : ''}`}
+          value={filter[fieldKey] ?? ''}
+          placeholder={placeholder}
+          title={`Period (${minVal}-${maxVal})`}
+          onChange={(e) => {
+            const raw = e.target.value.replace(/[^0-9]/g, '')
+            if (raw === '') {
+              onUpdateFilter(filter.id, { [fieldKey]: '' })
+              return
+            }
+            const num = parseInt(raw, 10)
+            if (num <= maxVal) {
+              onUpdateFilter(filter.id, { [fieldKey]: String(num) })
+            }
+          }}
+        />
+        {isInvalid && (
+          <div className="filter-month-error">
+            {!rawVal ? 'Required' : `Enter ${minVal}-${maxVal}`}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const renderValueInput = (filter, placeholder = 'Value') => {
+    const rawVal = String(filter.value ?? '').trim()
+    const numVal = Number(rawVal)
+    const isInvalid = showValidation && (!rawVal || !Number.isFinite(numVal))
+
+    return (
+      <div className="filter-col filter-col-value">
+        <input
+          type="text"
+          inputMode="decimal"
+          required
+          aria-invalid={isInvalid}
+          className={`filter-text-input${isInvalid ? ' input-error' : ''}`}
+          value={filter.value ?? ''}
+          placeholder={placeholder}
+          onChange={(e) => onUpdateFilter(filter.id, { value: e.target.value })}
+        />
+        {isInvalid && (
+          <div className="filter-month-error">
+            {!rawVal ? 'Required' : 'Enter a valid number'}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="filters-card">

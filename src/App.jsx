@@ -25,8 +25,78 @@ function mapOperator(uiOp) {
 }
 
 function parseNumeric(val) {
-  const n = parseFloat(String(val ?? '').replace(/[^0-9.-]/g, ''))
+  const trimmed = String(val ?? '').trim()
+  if (!trimmed) return null
+  const n = Number(trimmed)
   return Number.isFinite(n) ? n : null
+}
+
+function getFilterValidationError(f) {
+  if (!f || !f.key || !f.name) return null
+
+  if (f.key === 'roc') {
+    const unit = f.unit || 'M'
+    const max = ROC_LIMITS[unit]
+    const n = Number(f.months)
+    if (!max || !Number.isInteger(n) || n < 1 || n > max) {
+      return `Invalid ROC period (${unit}). Enter 1 to ${max}.`
+    }
+    if (parseNumeric(f.value) === null) {
+      return `Value (%) is required for ${f.name}.`
+    }
+  } else if (f.key === 'mansfield_rs') {
+    const unit = f.unit === 'W' ? 'W' : 'M'
+    const max = unit === 'W' ? 52 : 12
+    const n = parseInt(String(f.months ?? ''), 10)
+    if (!n || n < 1 || n > max) {
+      return `Invalid ${unit === 'W' ? 'week(s)' : 'month(s)'} value "${f.months}" in ${f.name}. Enter 1 to ${max}.`
+    }
+    if (parseNumeric(f.value) === null) {
+      return `Value is required for ${f.name}.`
+    }
+  } else if (f.key === 'rs') {
+    const unit = ['D', 'W', 'M'].includes(f.unit) ? f.unit : 'D'
+    const max = unit === 'D' ? 505 : unit === 'W' ? 101 : 24
+    const n = parseInt(String(f.months ?? ''), 10)
+    if (!n || n < 1 || n > max) {
+      return `Invalid period "${f.months}" in ${f.name} (${unit}). Enter 1 to ${max}.`
+    }
+    if (parseNumeric(f.value) === null) {
+      return `Value is required for ${f.name}.`
+    }
+  } else if (f.key === 'rsi') {
+    const n = parseInt(String(f.months ?? ''), 10)
+    if (!n || n < 2 || n > 100) {
+      return `Invalid RSI period "${f.months}". Enter 2 to 100.`
+    }
+    if (parseNumeric(f.value) === null) {
+      return `Value is required for ${f.name}.`
+    }
+  } else if (f.key === 'price_vs_ema') {
+    const n = parseInt(String(f.value ?? ''), 10)
+    if (!n || n < 1 || n > 500) {
+      return `Invalid EMA period "${f.value}". Enter 1 to 500.`
+    }
+  } else if (['avg_volume', 'avg_turnover', 'rvol'].includes(f.key)) {
+    const n = parseInt(String(f.months ?? ''), 10)
+    if (!n || n < 1 || n > 505) {
+      return `Invalid period "${f.months}" in ${f.name}. Enter 1 to 505.`
+    }
+    if (parseNumeric(f.value) === null) {
+      return `Value is required for ${f.name}.`
+    }
+  } else if (['close', 'rs_line', 'all_time_high_low'].includes(f.key)) {
+    if (parseNumeric(f.value) === null) {
+      return `Value is required for ${f.name}.`
+    }
+  } else if (f.key === 'obv' || f.key === 'pvt') {
+    const n = parseInt(String(f.months ?? ''), 10)
+    if (!n || n < 1 || n > 505) {
+      return `Invalid period "${f.months}" in ${f.name}. Enter 1 to 505.`
+    }
+  }
+
+  return null
 }
 
 function parsePositiveInt(val, fallback) {
@@ -158,6 +228,7 @@ export default function App() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS)
   const [hasAppliedNotification, setHasAppliedNotification] = useState(false)
+  const [showFilterValidation, setShowFilterValidation] = useState(false)
 
   const [hasRun, setHasRun] = useState(false)
   const [rawStocks, setRawStocks] = useState([])
@@ -246,51 +317,28 @@ export default function App() {
 
   const handleApplyFilters = useCallback(() => {
     const configured = filters.filter(f => f.key && f.name)
+    setShowFilterValidation(true)
+    const hasError = configured.some(f => getFilterValidationError(f) !== null)
     setAppliedFilters(configured)
-    setHasAppliedNotification(true)
-    setTimeout(() => setHasAppliedNotification(false), 2000)
+    if (!hasError) {
+      setHasAppliedNotification(true)
+      setTimeout(() => setHasAppliedNotification(false), 2000)
+    } else {
+      setHasAppliedNotification(false)
+    }
   }, [filters])
 
   const validationMessage = useMemo(() => {
     for (const f of appliedFilters) {
-      if (f.key === 'roc') {
-        const unit = f.unit || 'M'
-        const max = ROC_LIMITS[unit]
-        const n = Number(f.months)
-        if (!max || !Number.isInteger(n) || n < 1 || n > max) {
-          return `Invalid ROC period (${unit}). Enter 1 to ${max}.`
-        }
-      } else if (f.key === 'mansfield_rs') {
-        const unit = f.unit === 'W' ? 'W' : 'M'
-        const max = unit === 'W' ? 52 : 12
-        const n = parseInt(String(f.months ?? ''), 10)
-        if (!n || n < 1 || n > max) {
-          return `Invalid ${unit === 'W' ? 'week(s)' : 'month(s)'} value "${f.months}" in ${f.name}. Enter 1 to ${max}.`
-        }
-      } else if (f.key === 'rs') {
-        const unit = ['D', 'W', 'M'].includes(f.unit) ? f.unit : 'D'
-        const max = unit === 'D' ? 505 : unit === 'W' ? 101 : 24
-        const n = parseInt(String(f.months ?? ''), 10)
-        if (!n || n < 1 || n > max) {
-          return `Invalid period "${f.months}" in ${f.name} (${unit}). Enter 1 to ${max}.`
-        }
-      } else if (f.key === 'rsi') {
-        const n = parseInt(String(f.months ?? ''), 10)
-        if (!n || n < 2 || n > 100) {
-          return `Invalid RSI period "${f.months}". Enter 2 to 100.`
-        }
-      } else if (f.key === 'price_vs_ema') {
-        const n = parseInt(String(f.value ?? ''), 10)
-        if (!n || n < 1 || n > 500) {
-          return `Invalid EMA period "${f.value}". Enter 1 to 500.`
-        }
-      }
+      const err = getFilterValidationError(f)
+      if (err) return err
     }
     return null
   }, [appliedFilters])
 
   const handleRunScreener = useCallback(async () => {
     setHasRun(true)
+    setShowFilterValidation(true)
     if (validationMessage) {
       setRawStocks([])
       setBackendColumns([])
@@ -346,11 +394,24 @@ export default function App() {
     }
   }, [stockUniverse, benchmark, appliedFilters, sortBy, direction, validationMessage])
 
+  const sortedStocks = useMemo(() => {
+    const dir = direction === 'Ascending' ? 1 : -1
+    return [...rawStocks].sort((a, b) => {
+      if (sortBy === 'close') {
+        return (a.price - b.price) * dir
+      }
+      if (sortBy === 'change_pct') {
+        return (a.change - b.change) * dir
+      }
+      return String(a.ticker || '').localeCompare(String(b.ticker || '')) * dir
+    })
+  }, [rawStocks, sortBy, direction])
+
   const handleExportCSV = useCallback(() => {
-    if (rawStocks.length === 0) return
+    if (sortedStocks.length === 0) return
 
     const headers = ['Symbol', 'Close', 'Change %', ...backendColumns]
-    const rows = rawStocks.map(s => [
+    const rows = sortedStocks.map(s => [
       s.ticker,
       s.price,
       s.change,
@@ -365,7 +426,7 @@ export default function App() {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-  }, [rawStocks, backendColumns, stockUniverse])
+  }, [sortedStocks, backendColumns, stockUniverse])
 
   return (
     <>
@@ -379,9 +440,6 @@ export default function App() {
           benchmark={benchmark}
           setBenchmark={setBenchmark}
           benchmarkOptions={benchmarkOptions}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-          sortOptions={SORT_OPTIONS}
           direction={direction}
           setDirection={setDirection}
         />
@@ -393,12 +451,13 @@ export default function App() {
           onRemoveFilter={handleRemoveFilter}
           onApplyFilters={handleApplyFilters}
           hasAppliedNotification={hasAppliedNotification}
+          showValidation={showFilterValidation}
         />
 
         <ResultsSection
-          stocks={validationMessage ? [] : rawStocks}
+          stocks={validationMessage ? [] : sortedStocks}
           dynamicColumns={backendColumns}
-          totalRawCount={rawStocks.length}
+          totalRawCount={sortedStocks.length}
           totalUniverseCount={totalUniverseCount}
           appliedFilters={appliedFilters}
           unavailableMonthMessage={validationMessage}
@@ -410,6 +469,9 @@ export default function App() {
           onExport={handleExportCSV}
           isLiveApi={backendStatus === 'online'}
           asOfDate={asOfDate}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          sortOptions={SORT_OPTIONS}
         />
       </main>
     </>

@@ -130,7 +130,7 @@
 
 .universe-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
 
@@ -348,7 +348,7 @@
 
 .filter-builder-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   padding: 4px 0;
   width: 100%;
@@ -1236,6 +1236,49 @@
   cursor: pointer;
   transition: background 0.15s ease;
   white-space: nowrap;
+}
+
+.results-sort-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.results-sort-icon {
+  position: absolute;
+  left: 11px;
+  color: #2563eb;
+  pointer-events: none;
+}
+
+.results-sort-select {
+  appearance: none;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 7px 30px 7px 31px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.results-sort-select:hover {
+  border-color: #cbd5e1;
+}
+
+.results-sort-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.results-sort-chevron {
+  position: absolute;
+  right: 10px;
+  color: #64748b;
+  pointer-events: none;
 }
 
 .btn-retry:hover {

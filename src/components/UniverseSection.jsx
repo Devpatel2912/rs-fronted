@@ -1,4 +1,4 @@
-import { Layers, ArrowUpDown, ChevronDown, Target } from 'lucide-react'
+import { Layers, ChevronDown, Target } from 'lucide-react'
 import { DIRECTION_OPTIONS } from '../constants/filters'
 
 export default function UniverseSection({
@@ -8,9 +8,6 @@ export default function UniverseSection({
   benchmark,
   setBenchmark,
   benchmarkOptions = [],
-  sortBy,
-  setSortBy,
-  sortOptions = [],
   direction,
   setDirection,
   index,
@@ -81,40 +78,6 @@ export default function UniverseSection({
                   return (
                     <option key={name} value={name}>
                       {name}
-                    </option>
-                  )
-                })
-              )}
-            </select>
-            <div className="universe-chevron">
-              <ChevronDown size={16} />
-            </div>
-          </div>
-        </div>
-
-        <div className="universe-col">
-          <div className="col-header">
-            <span className="col-header-icon">
-              <ArrowUpDown size={18} strokeWidth={2.2} />
-            </span>
-            <span>Sort By</span>
-          </div>
-          <div className="universe-select-wrapper">
-            <select
-              className="universe-select"
-              value={sortBy}
-              onChange={e => setSortBy(e.target.value)}
-              disabled={sortOptions.length === 0}
-            >
-              {sortOptions.length === 0 ? (
-                <option value="">Loading sort options...</option>
-              ) : (
-                sortOptions.map(opt => {
-                  const key = typeof opt === 'string' ? opt : opt.sort_key
-                  const label = typeof opt === 'string' ? opt : opt.label
-                  return (
-                    <option key={key} value={key}>
-                      {label}
                     </option>
                   )
                 })
