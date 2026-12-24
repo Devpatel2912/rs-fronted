@@ -199,7 +199,7 @@ export default function FiltersSection({
               const isPriceEma = filter.key === 'price_vs_ema'
               const isObvOrPvt = filter.key === 'obv' || filter.key === 'pvt'
               const isAllTime = filter.key === 'all_time_high_low'
-              const isSimpleOpValue = ['close', 'rs_line'].includes(filter.key)
+              const isSimpleOpValue = ['close', 'deliv_qty', 'rs_line'].includes(filter.key)
 
               const currentUnit = unitOptions.includes(filter.unit) ? filter.unit : unitOptions[0]
               const bounds = getPeriodBounds(filter.key, currentUnit)

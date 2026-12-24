@@ -123,9 +123,9 @@ function buildBackendScreenPayload({
       if (numVal !== null) {
         backendFilters.push({ metric: 'roc', unit, period, op, value: numVal })
       }
-    } else if (f.key === 'close') {
+    } else if (f.key === 'close' || f.key === 'deliv_qty') {
       if (numVal !== null) {
-        backendFilters.push({ metric: 'close', op, value: numVal })
+        backendFilters.push({ metric: f.key, op, value: numVal })
       }
     } else if (f.key === 'price_vs_ema') {
       const emaPeriod = Math.min(500, parsePositiveInt(f.value, 50))

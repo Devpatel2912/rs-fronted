@@ -31,6 +31,7 @@ function formatAsOfDate(dateStr) {
 }
 
 function formatColumnHeader(col) {
+  if (col === 'deliv_qty') return 'Delivery Volume'
   return col
     .replace(/_/g, ' ')
     .replace(/\b\w/g, ch => ch.toUpperCase())
@@ -40,7 +41,7 @@ function formatMetricCell(col, val) {
   if (val == null || Number.isNaN(Number(val))) return '—'
   const num = Number(val)
 
-  if (col.startsWith('avg_volume_')) {
+  if (col === 'deliv_qty' || col.startsWith('avg_volume_')) {
     return Math.round(num).toLocaleString('en-IN')
   }
   if (col.startsWith('avg_turnover_')) {
