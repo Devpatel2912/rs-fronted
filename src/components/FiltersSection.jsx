@@ -1,5 +1,6 @@
 import { Plus, X, Check, ChevronDown } from 'lucide-react'
 import {
+  ROC_LIMITS,
   ALL_FILTER_DEFINITIONS,
   OPERATOR_OPTIONS,
   OBV_COMPARE_OPTIONS,
@@ -7,20 +8,22 @@ import {
 } from '../constants/filters'
 
 function getUnitOptions(key) {
-  if (key === 'roc' || key === 'mansfield_rs') return ['W', 'M']
+  if (key === 'roc') return Object.keys(ROC_LIMITS)
+  if (key === 'mansfield_rs') return ['W', 'M']
   if (key === 'rs') return ['D', 'W', 'M']
   if (key === 'rsi') return ['D', 'W']
   return []
 }
 
 function getPeriodBounds(key, unit) {
+  if (key === 'roc') return { min: 1, max: ROC_LIMITS[unit] }
   if (key === 'rsi') return { min: 2, max: 100 }
   if (key === 'rs') {
     if (unit === 'D') return { min: 1, max: 505 }
     if (unit === 'W') return { min: 1, max: 101 }
     return { min: 1, max: 24 }
   }
-  if (key === 'roc' || key === 'mansfield_rs') {
+  if (key === 'mansfield_rs') {
     return unit === 'W' ? { min: 1, max: 52 } : { min: 1, max: 12 }
   }
   return { min: 1, max: 505 }

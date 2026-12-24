@@ -1,3 +1,5 @@
+export const ROC_LIMITS = { D: 756, W: 156, M: 36 }
+
 export const DIRECTION_OPTIONS = ['Descending', 'Ascending']
 
 export const STOCK_UNIVERSE_OPTIONS = [

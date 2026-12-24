@@ -5,6 +5,7 @@ import UniverseSection from './components/UniverseSection'
 import FiltersSection from './components/FiltersSection'
 import ResultsSection from './components/ResultsSection'
 import {
+  ROC_LIMITS,
   STOCK_UNIVERSE_OPTIONS,
   BENCHMARK_OPTIONS,
   SORT_OPTIONS,
@@ -47,8 +48,8 @@ function buildBackendScreenPayload({
     const numVal = parseNumeric(f.value)
 
     if (f.key === 'roc') {
-      const unit = f.unit === 'W' ? 'W' : 'M'
-      const period = parsePositiveInt(f.months, unit === 'W' ? 13 : 3)
+      const unit = f.unit || 'M'
+      const period = parsePositiveInt(f.months, unit === 'D' ? 63 : unit === 'W' ? 13 : 3)
       if (numVal !== null) {
         backendFilters.push({ metric: 'roc', unit, period, op, value: numVal })
       }
@@ -252,7 +253,14 @@ export default function App() {
 
   const validationMessage = useMemo(() => {
     for (const f of appliedFilters) {
-      if (f.key === 'roc' || f.key === 'mansfield_rs') {
+      if (f.key === 'roc') {
+        const unit = f.unit || 'M'
+        const max = ROC_LIMITS[unit]
+        const n = Number(f.months)
+        if (!max || !Number.isInteger(n) || n < 1 || n > max) {
+          return `Invalid ROC period (${unit}). Enter 1 to ${max}.`
+        }
+      } else if (f.key === 'mansfield_rs') {
         const unit = f.unit === 'W' ? 'W' : 'M'
         const max = unit === 'W' ? 52 : 12
         const n = parseInt(String(f.months ?? ''), 10)
