@@ -66,6 +66,12 @@ export const ALL_FILTER_DEFINITIONS = [
     valuePlaceholder: 'EMA Period (1-500)',
   },
   {
+    key: 'deliv_qty',
+    name: 'Delivery Volume',
+    operator: 'Greater Than',
+    valuePlaceholder: 'Delivered shares',
+  },
+  {
     key: 'avg_volume',
     name: 'Average Daily Volume',
     operator: 'Greater Than',
