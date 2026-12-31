@@ -369,6 +369,7 @@ export default function App() {
         ? res.columns.filter(c => !['symbol', 'close', 'change_pct'].includes(c))
         : []
       setBackendColumns(cols)
+      setSortBy(prev => (['symbol', 'close', 'change_pct', ...cols].includes(prev) ? prev : 'symbol'))
 
       const rows = Array.isArray(res?.rows) ? res.rows : []
       const mapped = rows.map(item => {
@@ -397,13 +398,25 @@ export default function App() {
   const sortedStocks = useMemo(() => {
     const dir = direction === 'Ascending' ? 1 : -1
     return [...rawStocks].sort((a, b) => {
+      if (sortBy === 'symbol') {
+        return String(a.ticker || '').localeCompare(String(b.ticker || '')) * dir
+      }
       if (sortBy === 'close') {
         return (a.price - b.price) * dir
       }
       if (sortBy === 'change_pct') {
         return (a.change - b.change) * dir
       }
-      return String(a.ticker || '').localeCompare(String(b.ticker || '')) * dir
+      const aRaw = a[sortBy]
+      const bRaw = b[sortBy]
+      const aNum = aRaw != null && aRaw !== '' ? Number(aRaw) : Number.NaN
+      const bNum = bRaw != null && bRaw !== '' ? Number(bRaw) : Number.NaN
+      const aValid = Number.isFinite(aNum)
+      const bValid = Number.isFinite(bNum)
+      if (!aValid && !bValid) return 0
+      if (!aValid) return 1
+      if (!bValid) return -1
+      return (aNum - bNum) * dir
     })
   }, [rawStocks, sortBy, direction])
 

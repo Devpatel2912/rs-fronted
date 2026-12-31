@@ -119,6 +119,18 @@ export default function ResultsSection({
   }
 
   const formattedDate = formatAsOfDate(asOfDate)
+  const existingSortKeys = new Set(sortOptions.map(opt => (typeof opt === 'string' ? opt : opt.sort_key)))
+  const combinedSortOptions = [
+    ...sortOptions,
+    ...dynamicColumns
+      .filter(col => !existingSortKeys.has(col))
+      .map(col => ({ sort_key: col, label: formatColumnHeader(col) })),
+  ]
+  const activeSortValue = combinedSortOptions.some(
+    opt => (typeof opt === 'string' ? opt : opt.sort_key) === sortBy
+  )
+    ? sortBy
+    : 'symbol'
 
   return (
     <div className="results-card">
@@ -133,16 +145,16 @@ export default function ResultsSection({
         </div>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          {hasRun && totalStocks > 0 && setSortBy && sortOptions.length > 0 && (
+          {hasRun && totalStocks > 0 && setSortBy && combinedSortOptions.length > 0 && (
             <div className="results-sort-wrapper" title="Sort results by">
               <ArrowUpDown size={14} className="results-sort-icon" />
               <select
                 className="results-sort-select"
-                value={sortBy}
+                value={activeSortValue}
                 onChange={e => setSortBy(e.target.value)}
                 aria-label="Sort By"
               >
-                {sortOptions.map(opt => {
+                {combinedSortOptions.map(opt => {
                   const key = typeof opt === 'string' ? opt : opt.sort_key
                   const label = typeof opt === 'string' ? opt : opt.label
                   return (
