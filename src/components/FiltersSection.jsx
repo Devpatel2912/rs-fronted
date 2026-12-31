@@ -195,7 +195,7 @@ export default function FiltersSection({
               const def = ALL_FILTER_DEFINITIONS.find(d => d.key === filter.key)
               const unitOptions = getUnitOptions(filter.key)
               const hasUnitAndPeriod = unitOptions.length > 0
-              const hasPeriodOnly = ['avg_volume', 'avg_turnover', 'rvol'].includes(filter.key)
+              const hasPeriodOnly = ['avg_volume', 'avg_turnover', 'rvol', 'delivery_rvol'].includes(filter.key)
               const isPriceEma = filter.key === 'price_vs_ema'
               const isObvOrPvt = filter.key === 'obv' || filter.key === 'pvt'
               const isAllTime = filter.key === 'all_time_high_low'
