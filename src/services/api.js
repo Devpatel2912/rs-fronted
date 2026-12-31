@@ -115,7 +115,14 @@ export async function runScreen(payload) {
   if (!res.ok) {
     const detail = data?.detail ?? data?.message ?? data
     const message = Array.isArray(detail)
-      ? detail.map(item => item?.msg ?? JSON.stringify(item)).join(', ')
+      ? detail.map(item => {
+          if (item && typeof item === 'object' && item.msg) {
+            const loc = Array.isArray(item.loc) ? item.loc.join('.') : ''
+            const input = item.input !== undefined ? ` (got ${JSON.stringify(item.input)})` : ''
+            return loc ? `${loc}: ${item.msg}${input}` : `${item.msg}${input}`
+          }
+          return item?.msg ?? JSON.stringify(item)
+        }).join(', ')
       : typeof detail === 'string' ? detail : JSON.stringify(detail)
     throw new Error(`${failure}: ${message || res.statusText}`)
   }
