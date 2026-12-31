@@ -32,6 +32,7 @@ function formatAsOfDate(dateStr) {
 
 function formatColumnHeader(col) {
   if (col === 'deliv_qty') return 'Delivery Volume'
+  if (col.startsWith('delivery_rvol_')) return col.replace('delivery_rvol_', 'Delivery Volume ')
   return col
     .replace(/_/g, ' ')
     .replace(/\b\w/g, ch => ch.toUpperCase())
@@ -47,7 +48,7 @@ function formatMetricCell(col, val) {
   if (col.startsWith('avg_turnover_')) {
     return `${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Cr`
   }
-  if (col.startsWith('rvol_')) {
+  if (col.startsWith('rvol_') || col.startsWith('delivery_rvol_')) {
     return `${num.toFixed(2)}x`
   }
   if (col.startsWith('rsi_')) {

@@ -77,7 +77,7 @@ function getFilterValidationError(f) {
     if (!n || n < 1 || n > 500) {
       return `Invalid EMA period "${f.value}". Enter 1 to 500.`
     }
-  } else if (['avg_volume', 'avg_turnover', 'rvol'].includes(f.key)) {
+  } else if (['avg_volume', 'avg_turnover', 'rvol', 'delivery_rvol'].includes(f.key)) {
     const n = parseInt(String(f.months ?? ''), 10)
     if (!n || n < 1 || n > 505) {
       return `Invalid period "${f.months}" in ${f.name}. Enter 1 to 505.`
@@ -143,10 +143,10 @@ function buildBackendScreenPayload({
       if (numVal !== null) {
         backendFilters.push({ metric: 'avg_turnover', unit: 'D', period, op, value: numVal })
       }
-    } else if (f.key === 'rvol') {
+    } else if (f.key === 'rvol' || f.key === 'delivery_rvol') {
       const period = parsePositiveInt(f.months, 20)
       if (numVal !== null) {
-        backendFilters.push({ metric: 'rvol', unit: 'D', period, op, value: numVal })
+        backendFilters.push({ metric: f.key, unit: 'D', period, op, value: numVal })
       }
     } else if (f.key === 'mansfield_rs') {
       const unit = f.unit === 'W' ? 'W' : 'M'
